@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#090b10" />
-  <meta name="description" content="Sala P2P colaborativa de transmissão de tela via WebRTC e PeerJS, onde todos podem transmitir e assistir simultaneamente." />
-  <title>Transmissão Do Pedrão — Screen Share P2P</title>
+  <meta name="theme-color" content="#141415" />
+  <meta name="description" content="Sala P2P no navegador para até 7 amigos transmitirem tela com áudio do sistema e webcam via WebRTC." />
+  <title>Transmissão Do Pedrão — Sala P2P</title>
 
-  <!-- Favicon SVG embutido (zero dependências extras) -->
+  <!-- Favicon SVG plano (sem gradientes) -->
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230d111a'/%3E%3Crect x='10' y='14' width='44' height='30' rx='6' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M24 52h16M32 44v8' stroke='url(%23g)' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='29' r='5' fill='%23f43f5e'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141415'/%3E%3Crect x='11' y='15' width='42' height='28' rx='4' fill='none' stroke='%23ededed' stroke-width='3.5'/%3E%3Cpath d='M24 50h16M32 43v7' stroke='%23ededed' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='24' r='4' fill='%23e5484d'/%3E%3C/svg%3E"
   />
 
-  <!-- Tipografia moderna com fallback instantâneo para fontes do sistema -->
+  <!-- IBM Plex Sans + IBM Plex Mono: técnica, direta e legível em estúdio escuro -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
@@ -31,168 +31,164 @@
   ></script>
 </head>
 <body>
-  <!-- Fundo ambiente sutil -->
-  <div class="ambient-bg" aria-hidden="true">
-    <div class="ambient-orb orb-1"></div>
-    <div class="ambient-orb orb-2"></div>
-  </div>
-
   <!-- =========================================================
        TELA 1: INICIAL (LANDING)
   ========================================================== -->
   <main id="view-landing" class="view view-landing active">
-    <div class="landing-container">
-      <header class="landing-hero">
-        <div class="brand-pill">
-          <span class="pulse-dot"></span>
-          <span>WebRTC P2P Nativo • Todos Transmitem &amp; Assistem</span>
+    <header class="landing-topbar">
+      <div class="landing-topbar-inner">
+        <div class="brand-lockup">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="13" rx="2"/>
+            <path d="M8 20h8M12 17v3"/>
+            <circle cx="17.5" cy="8.5" r="1.5" fill="var(--live)" stroke="none"/>
+          </svg>
+          <span class="brand-name">Transmissão Do Pedrão</span>
         </div>
 
-        <h1 class="brand-title">
-          Transmissão Do <span class="text-gradient">Pedrão</span>
-        </h1>
-        <p class="brand-subtitle">
-          Crie uma sala em 1 clique e compartilhe o link. Qualquer pessoa na sala pode transmitir sua tela com áudio do sistema e assistir às telas dos amigos ao mesmo tempo.
-        </p>
-      </header>
+        <nav class="landing-tabs" role="tablist" aria-label="Navegação inicial">
+          <button
+            type="button"
+            id="tab-btn-home"
+            class="landing-tab-btn active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="tab-panel-home"
+          >
+            <span>Criar ou entrar</span>
+          </button>
 
+          <button
+            type="button"
+            id="tab-btn-lobby"
+            class="landing-tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-lobby"
+          >
+            <span class="lobby-tab-dot" aria-hidden="true"></span>
+            <span>Salas abertas</span>
+            <span id="lobby-online-badge" class="lobby-badge mono">0 online</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <div class="landing-container">
       <!-- Banner exibido automaticamente quando aberto via ?room=ID -->
       <div id="invite-banner" class="invite-banner hidden" role="status">
         <div class="invite-banner-left">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
             <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
           </svg>
-          <div>
-            <strong>Convite de sala detectado:</strong>
-            <span id="invite-room-code" class="mono-tag">------</span>
-          </div>
+          <span>Convite detectado para a sala</span>
+          <span id="invite-room-code" class="mono-tag mono">------</span>
         </div>
         <button type="button" id="btn-clear-invite" class="btn-ghost-sm">Limpar</button>
       </div>
 
-      <!-- Abas da Tela Inicial: Início vs Salas Abertas -->
-      <nav class="landing-tabs" role="tablist" aria-label="Navegação inicial">
-        <button
-          type="button"
-          id="tab-btn-home"
-          class="landing-tab-btn active"
-          role="tab"
-          aria-selected="true"
-          aria-controls="tab-panel-home"
-        >
-          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 5v14M5 12h14"/>
-          </svg>
-          <span>Criar / Código</span>
-        </button>
+      <!-- Aba 1: Criar / Entrar por Código (Split assimétrico) -->
+      <div id="tab-panel-home" class="landing-split" role="tabpanel" aria-labelledby="tab-btn-home">
+        <header class="landing-hero">
+          <h1 class="brand-title">
+            Tela e câmera direto no navegador, entre amigos
+          </h1>
+          <p class="brand-subtitle">
+            Abra uma sala P2P sem criar conta. Até 7 pessoas podem transmitir tela com áudio do sistema, ligar a câmera e alternar entre telas ao mesmo tempo.
+          </p>
 
-        <button
-          type="button"
-          id="tab-btn-lobby"
-          class="landing-tab-btn"
-          role="tab"
-          aria-selected="false"
-          aria-controls="tab-panel-lobby"
-        >
-          <span class="lobby-tab-dot" aria-hidden="true"></span>
-          <span>Salas Abertas</span>
-          <span id="lobby-online-badge" class="lobby-badge mono">0 online</span>
-        </button>
-      </nav>
-
-      <!-- Aba 1: Criar / Entrar por Código -->
-      <div id="tab-panel-home" role="tabpanel" aria-labelledby="tab-btn-home">
-        <section class="landing-grid" aria-label="Escolha como entrar">
-          <!-- Card Criar Sala -->
-          <article class="glass-card landing-card card-host">
-            <div class="card-icon icon-indigo">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="3" width="20" height="14" rx="2"/>
-                <path d="M8 21h8"/>
-                <path d="M12 17v4"/>
-                <circle cx="12" cy="10" r="2.5" fill="currentColor" stroke="none"/>
-              </svg>
+          <dl class="spec-strip" aria-label="Especificações técnicas">
+            <div class="spec-item">
+              <dt>Vídeo</dt>
+              <dd class="mono">720p / 1080p · 30–60 FPS</dd>
             </div>
-            <h2>Criar Nova Sala</h2>
+            <div class="spec-item">
+              <dt>Capacidade</dt>
+              <dd class="mono">Até 7 pessoas</dd>
+            </div>
+            <div class="spec-item">
+              <dt>Conexão</dt>
+              <dd class="mono">WebRTC P2P</dd>
+            </div>
+          </dl>
+        </header>
+
+        <section class="landing-actions-stack" aria-label="Entrar ou criar sala">
+          <!-- Painel Criar Sala -->
+          <article class="surface-card landing-card card-host">
+            <div class="card-head">
+              <h2>Nova sala</h2>
+              <span class="card-meta mono">Código de 6 dígitos</span>
+            </div>
             <p class="card-desc">
-              Gera um código curto e link direto com <code>?room=ID</code>. Você e seus amigos podem compartilhar tela e assistir uns aos outros.
+              Gera um link direto com <code>?room=ID</code> para mandar no grupo.
             </p>
 
             <form id="form-create-room" class="card-form">
               <div class="field-group">
-                <label for="input-host-name">Seu apelido (opcional)</label>
+                <label for="input-host-name">Seu apelido</label>
                 <input
                   type="text"
                   id="input-host-name"
                   class="input"
                   maxlength="24"
-                  placeholder="Ex: Pedrão"
+                  placeholder="Pedrão"
                   autocomplete="nickname"
                 />
               </div>
 
               <button type="submit" id="btn-create-room" class="btn btn-primary btn-lg btn-block">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M12 5v14M5 12h14"/>
                 </svg>
-                <span>Criar Sala</span>
+                <span>Criar sala</span>
               </button>
             </form>
-
-            <ul class="feature-chips" aria-label="Recursos da sala">
-              <li>720p / 1080p</li>
-              <li>30 / 60 FPS</li>
-              <li>1–6 Mbps Cap</li>
-              <li>Multi-Transmissão</li>
-            </ul>
           </article>
 
-          <!-- Card Entrar na Sala -->
-          <article id="card-join-viewer" class="glass-card landing-card card-viewer">
-            <div class="card-icon icon-cyan">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="5 3 19 12 5 21 5 3"/>
-              </svg>
+          <!-- Painel Entrar na Sala -->
+          <article id="card-join-viewer" class="surface-card landing-card card-viewer">
+            <div class="card-head">
+              <h2>Entrar por código</h2>
+              <span class="card-meta mono">Código ou link</span>
             </div>
-            <h2>Entrar em uma Sala</h2>
-            <p class="card-desc">
-              Cole o código curto ou o link completo da sala para assistir em modo cinema — e transmitir a sua tela também quando quiser.
-            </p>
 
             <form id="form-join-room" class="card-form">
-              <div class="field-group">
-                <label for="input-room-id">Código da Sala ou Link</label>
-                <input
-                  type="text"
-                  id="input-room-id"
-                  class="input input-mono"
-                  placeholder="Ex: K7M3P9 ou ?room=K7M3P9"
-                  autocomplete="off"
-                  spellcheck="false"
-                  required
-                />
-              </div>
+              <div class="form-row-2">
+                <div class="field-group">
+                  <label for="input-room-id">Sala</label>
+                  <input
+                    type="text"
+                    id="input-room-id"
+                    class="input input-mono"
+                    placeholder="K7M3P9"
+                    autocomplete="off"
+                    spellcheck="false"
+                    required
+                  />
+                </div>
 
-              <div class="field-group">
-                <label for="input-viewer-name">Seu apelido (opcional)</label>
-                <input
-                  type="text"
-                  id="input-viewer-name"
-                  class="input"
-                  maxlength="24"
-                  placeholder="Ex: Lucas"
-                  autocomplete="nickname"
-                />
+                <div class="field-group">
+                  <label for="input-viewer-name">Apelido</label>
+                  <input
+                    type="text"
+                    id="input-viewer-name"
+                    class="input"
+                    maxlength="24"
+                    placeholder="Lucas"
+                    autocomplete="nickname"
+                  />
+                </div>
               </div>
 
               <button type="submit" id="btn-join-room" class="btn btn-secondary btn-lg btn-block">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
                   <polyline points="10 17 15 12 10 7"/>
                   <line x1="15" y1="12" x2="3" y2="12"/>
                 </svg>
-                <span>Entrar na Sala</span>
+                <span>Entrar na sala</span>
               </button>
             </form>
           </article>
@@ -200,12 +196,12 @@
       </div>
 
       <!-- Aba 2: Salas Abertas (Canais Rápidos da Galera + Recentes) -->
-      <div id="tab-panel-lobby" class="lobby-panel glass-card hidden" role="tabpanel" aria-labelledby="tab-btn-lobby">
+      <div id="tab-panel-lobby" class="lobby-panel surface-card hidden" role="tabpanel" aria-labelledby="tab-btn-lobby">
         <div class="lobby-toolbar">
           <div class="lobby-toolbar-info">
-            <h2>Salas Abertas da Galera</h2>
+            <h2>Salas abertas</h2>
             <p>
-              Salas fixas visíveis para todos que abrirem o site: clique em <strong>Entrar</strong> em uma sala online ou <strong>Abrir Sala</strong> para iniciar uma na hora.
+              Canais fixos visíveis para todos no site. Entre em uma sala online ou abra uma na hora.
             </p>
           </div>
 
@@ -217,13 +213,13 @@
                 id="input-lobby-name"
                 class="input"
                 maxlength="24"
-                placeholder="Ex: Pedrão"
+                placeholder="Pedrão"
                 autocomplete="nickname"
               />
             </div>
 
             <button type="button" id="btn-refresh-lobby" class="btn btn-secondary">
-              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="23 4 23 10 17 10"/>
                 <polyline points="1 20 1 14 7 14"/>
                 <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
@@ -239,17 +235,17 @@
 
         <div id="lobby-recent-section" class="lobby-recent-section hidden">
           <div class="lobby-recent-header">
-            <h3>Salas Recentes por Código</h3>
-            <span class="hint">Salas personalizadas que você visitou recentemente</span>
+            <h3>Salas recentes</h3>
+            <span class="hint">Salas por código visitadas neste navegador</span>
           </div>
           <div id="lobby-recent-list" class="lobby-grid"></div>
         </div>
       </div>
 
       <footer class="landing-footer">
-        <span>STUN: <code>stun.l.google.com:19302</code> &amp; <code>stun1.l.google.com:19302</code></span>
-        <span class="dot-sep">•</span>
-        <span>Até 7 pessoas na sala (6 espectadores simultâneos por transmissão)</span>
+        <span class="mono">STUN: stun.l.google.com:19302 · stun1.l.google.com:19302</span>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <span>Sem conta, sem servidor de vídeo</span>
       </footer>
     </div>
   </main>
@@ -261,65 +257,69 @@
     <header class="topbar">
       <div class="topbar-left">
         <div class="topbar-brand">
-          <span class="logo-mark" aria-hidden="true"></span>
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="13" rx="2"/>
+            <path d="M8 20h8M12 17v3"/>
+            <circle cx="17.5" cy="8.5" r="1.5" fill="var(--live)" stroke="none"/>
+          </svg>
           <span class="topbar-title">Transmissão Do Pedrão</span>
-          <span id="room-role-badge" class="role-badge role-host">CRIADOR</span>
+          <span id="room-role-badge" class="role-badge role-host">Criador</span>
         </div>
 
+        <div class="topbar-divider" aria-hidden="true"></div>
+
         <div class="room-share-bar">
-          <span class="room-share-label">Sala</span>
           <button type="button" id="btn-copy-room-id" class="room-id-chip" title="Copiar código da sala">
+            <span class="room-share-label">Sala</span>
             <span id="room-id-text" class="mono">------</span>
-            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <rect x="9" y="9" width="13" height="13" rx="2"/>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
             </svg>
           </button>
           <button type="button" id="btn-copy-room-link" class="btn btn-chip" title="Copiar link direto com ?room=ID">
-            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
             </svg>
-            <span>Copiar Link</span>
+            <span class="hide-sm">Copiar link</span>
           </button>
         </div>
       </div>
 
       <div class="topbar-right">
-        <div id="room-conn-status" class="status-pill status-connecting">
-          <span class="status-dot"></span>
-          <span id="room-conn-text">Conectando...</span>
+        <div class="topbar-telemetry">
+          <div id="room-conn-status" class="status-pill status-connecting">
+            <span class="status-dot"></span>
+            <span id="room-conn-text">Conectando</span>
+          </div>
+
+          <div id="room-latency-pill" class="latency-pill latency-unknown" title="Latência de ida e volta (RTT)">
+            <span id="room-latency-value" class="mono">-- ms</span>
+          </div>
+
+          <div class="viewer-counter-pill" title="Pessoas conectadas na sala (máximo 7)">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span class="mono"><strong id="room-member-count">1</strong>/7</span>
+          </div>
         </div>
 
-        <div id="room-latency-pill" class="latency-pill latency-unknown" title="Latência de ida e volta (RTT)">
-          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
-            <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
-            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
-            <line x1="12" y1="20" x2="12.01" y2="20"/>
-          </svg>
-          <span id="room-latency-value" class="mono">-- ms</span>
-        </div>
+        <div class="topbar-divider hide-sm" aria-hidden="true"></div>
 
-        <div class="viewer-counter-pill" title="Pessoas conectadas na sala (máximo 7)">
-          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
-            <circle cx="9" cy="7" r="4"/>
-            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
-            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-          </svg>
-          <span class="mono"><strong id="room-member-count">1</strong> / 7</span>
-        </div>
-
-        <button type="button" id="btn-toggle-stats" class="btn btn-icon-pill" title="Mostrar/ocultar estatísticas da transmissão">
-          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" id="btn-toggle-stats" class="btn btn-icon-pill" title="Mostrar ou ocultar estatísticas da transmissão">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
           </svg>
           <span class="hide-sm">Stats</span>
         </button>
 
-        <button type="button" id="btn-toggle-cinema" class="btn btn-icon-pill" title="Alternar Modo Cinema (Tecla T)">
-          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button type="button" id="btn-toggle-cinema" class="btn btn-icon-pill" title="Alternar modo cinema (T)">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="5" width="20" height="14" rx="2"/>
           </svg>
           <span class="hide-sm">Cinema</span>
@@ -332,46 +332,44 @@
     </header>
 
     <div id="room-layout" class="room-layout">
-      <!-- Coluna Principal: Player Cinema / Grade + Seletor de Transmissões + Link -->
+      <!-- Coluna Principal: Monitor de Vídeo / Grade + Câmeras + Seletor -->
       <div class="room-main">
         <div id="player-stage" class="viewer-stage" tabindex="0">
           <!-- Player principal em modo cinema -->
           <video id="main-video" autoplay playsinline class="hidden"></video>
 
-          <!-- Grade multi-tela (ativada quando >= 2 transmissões e usuário escolher Grade) -->
+          <!-- Grade multi-tela -->
           <div id="multi-grid" class="multi-grid hidden"></div>
 
           <!-- Overlay de estado (aguardando, conectando, preview oculto, erro) -->
           <div id="stage-overlay" class="stage-overlay">
             <div id="stage-spinner" class="radar-loader hidden" aria-hidden="true">
-              <span></span><span></span><span></span>
+              <span></span><span></span>
             </div>
-            <div id="stage-idle-icon" class="stage-empty-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="3" width="20" height="14" rx="2"/>
-                <path d="M8 21h8"/>
-                <path d="M12 17v4"/>
-                <path d="m10 8 5 3-5 3V8z" fill="currentColor" stroke="none"/>
+            <div id="stage-idle-icon" class="stage-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="13" rx="2"/>
+                <path d="M8 20h8M12 17v3"/>
               </svg>
             </div>
             <h3 id="stage-overlay-title">Ninguém transmitindo ainda</h3>
             <p id="stage-overlay-desc">
-              Qualquer pessoa na sala pode compartilhar a tela a qualquer momento — ou apenas assistir em modo cinema.
+              Compartilhe sua tela ou ligue a câmera para iniciar o sinal na sala.
             </p>
             <div id="stage-overlay-actions" class="overlay-actions">
               <button type="button" id="btn-stage-share" class="btn btn-primary btn-lg">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="2" y="3" width="20" height="14" rx="2"/>
-                  <path d="M8 21h8M12 17v4"/>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="13" rx="2"/>
+                  <path d="M8 20h8M12 17v3"/>
                 </svg>
-                <span>Compartilhar Minha Tela</span>
+                <span>Compartilhar tela</span>
               </button>
               <button type="button" id="btn-stage-cam" class="btn btn-secondary btn-lg">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M23 7l-7 5 7 5V7z"/>
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                 </svg>
-                <span>Ligar Câmera</span>
+                <span>Ligar câmera</span>
               </button>
               <button type="button" id="btn-stage-retry" class="btn btn-primary hidden">Tentar novamente</button>
               <button type="button" id="btn-stage-back" class="btn btn-secondary hidden">Voltar ao início</button>
@@ -380,12 +378,12 @@
 
           <!-- Botão flutuante para desbloquear áudio se autoplay bloquear -->
           <button type="button" id="btn-unmute-banner" class="unmute-floating-btn hidden">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
               <line x1="23" y1="9" x2="17" y2="15"/>
               <line x1="17" y1="9" x2="23" y2="15"/>
             </svg>
-            <span>Clique para ativar o áudio</span>
+            <span>Ativar áudio</span>
           </button>
 
           <!-- HUD de Estatísticas detalhadas -->
@@ -405,18 +403,18 @@
             <div class="player-controls-left">
               <span id="player-live-tag" class="live-tag">
                 <span class="live-dot"></span>
-                <span id="player-live-label">AO VIVO</span>
+                <span id="player-live-label">Ao vivo</span>
               </span>
 
               <!-- Controle de Volume Local -->
               <div id="volume-control-wrap" class="volume-control">
-                <button type="button" id="btn-mute" class="player-btn" title="Silenciar / Ativar som (Tecla M)" aria-label="Alternar áudio">
-                  <svg id="icon-vol-on" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <button type="button" id="btn-mute" class="player-btn" title="Silenciar ou ativar som (M)" aria-label="Alternar áudio">
+                  <svg id="icon-vol-on" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
                     <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
                   </svg>
-                  <svg id="icon-vol-off" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg id="icon-vol-off" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
                     <line x1="23" y1="9" x2="17" y2="15"/>
                     <line x1="17" y1="9" x2="23" y2="15"/>
@@ -440,8 +438,8 @@
             <div class="player-controls-right">
               <span id="player-stream-meta" class="player-meta mono hidden">--</span>
 
-              <button type="button" id="btn-grid-mode" class="player-btn player-btn-wide hidden" title="Alternar entre Foco Cinema e Grade multi-tela">
-                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <button type="button" id="btn-grid-mode" class="player-btn player-btn-wide hidden" title="Alternar entre foco e grade multi-tela">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="3" width="7" height="7" rx="1"/>
                   <rect x="14" y="3" width="7" height="7" rx="1"/>
                   <rect x="3" y="14" width="7" height="7" rx="1"/>
@@ -451,27 +449,27 @@
               </button>
 
               <button type="button" id="btn-pip" class="player-btn hidden" title="Picture-in-Picture" aria-label="Picture-in-Picture">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="4" width="20" height="16" rx="2"/>
-                  <rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor"/>
+                  <rect x="12" y="12" width="7" height="5" rx="1" fill="currentColor" stroke="none"/>
                 </svg>
               </button>
 
-              <button type="button" id="btn-stage-cinema" class="player-btn" title="Alternar barra lateral / Modo Cinema (Tecla T)" aria-label="Alternar Modo Cinema">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <button type="button" id="btn-stage-cinema" class="player-btn" title="Alternar barra lateral (T)" aria-label="Alternar modo cinema">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="2" y="5" width="20" height="14" rx="2"/>
                   <line x1="16" y1="5" x2="16" y2="19"/>
                 </svg>
               </button>
 
-              <button type="button" id="btn-fullscreen" class="player-btn" title="Tela Cheia (Tecla F)" aria-label="Tela Cheia">
-                <svg id="icon-fs-enter" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <button type="button" id="btn-fullscreen" class="player-btn" title="Tela cheia (F)" aria-label="Tela cheia">
+                <svg id="icon-fs-enter" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="15 3 21 3 21 9"/>
                   <polyline points="9 21 3 21 3 15"/>
                   <line x1="21" y1="3" x2="14" y2="10"/>
                   <line x1="3" y1="21" x2="10" y2="14"/>
                 </svg>
-                <svg id="icon-fs-exit" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg id="icon-fs-exit" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="4 14 10 14 10 20"/>
                   <polyline points="20 10 14 10 14 4"/>
                   <line x1="14" y1="10" x2="21" y2="3"/>
@@ -482,8 +480,8 @@
           </div>
         </div>
 
-        <!-- Tira de Câmeras ao Vivo (visível quando alguém liga a webcam) -->
-        <div id="cam-strip" class="cam-strip glass-card hidden">
+        <!-- Tira de Câmeras ao Vivo -->
+        <div id="cam-strip" class="cam-strip surface-card hidden">
           <div class="cam-strip-header">
             <span class="stream-switcher-label">Câmeras na sala</span>
             <span id="cam-strip-count" class="badge-subtle mono">0</span>
@@ -491,181 +489,193 @@
           <div id="cam-strip-grid" class="cam-strip-grid"></div>
         </div>
 
-        <!-- Barra de alternância entre telas ao vivo quando há 1 ou mais transmissões -->
-        <div id="stream-switcher" class="stream-switcher glass-card hidden">
-          <div class="stream-switcher-label">Transmissões ao vivo:</div>
+        <!-- Barra de alternância entre telas ao vivo -->
+        <div id="stream-switcher" class="stream-switcher surface-card hidden">
+          <div class="stream-switcher-label">Sinais ao vivo</div>
           <div id="stream-switcher-list" class="stream-switcher-list"></div>
         </div>
 
-        <!-- Link direto pronto para copiar -->
-        <div class="share-link-card glass-card">
+        <!-- Barra discreta do link direto -->
+        <div class="share-link-card">
           <div class="share-link-info">
-            <span class="share-link-title">Link direto da sala</span>
-            <code id="room-direct-link-text" class="share-link-url">Carregando link...</code>
+            <span class="share-link-title">Link da sala</span>
+            <code id="room-direct-link-text" class="share-link-url mono">Carregando link...</code>
           </div>
-          <button type="button" id="btn-copy-direct-link-bar" class="btn btn-secondary">
-            Copiar Link
+          <button type="button" id="btn-copy-direct-link-bar" class="btn btn-secondary btn-sm">
+            Copiar
           </button>
         </div>
       </div>
 
-      <!-- Barra Lateral: Controles da Sua Transmissão + Lista de Participantes -->
+      <!-- Barra Lateral: Mesa de Transmissão + Participantes -->
       <aside id="room-sidebar" class="room-sidebar">
         <!-- Painel de Transmissão do Usuário Atual -->
-        <div class="glass-card panel-card">
+        <div class="surface-card panel-card">
           <div class="panel-header">
-            <h3>Sua Transmissão</h3>
+            <h3>Sua transmissão</h3>
             <span id="broadcast-status-badge" class="badge-subtle">Offline</span>
           </div>
 
           <div class="broadcast-actions">
             <div class="broadcast-primary-row">
               <button type="button" id="btn-toggle-share" class="btn btn-primary btn-sm-flex">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="2" y="3" width="20" height="14" rx="2"/>
-                  <path d="M8 21h8M12 17v4"/>
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="13" rx="2"/>
+                  <path d="M8 20h8M12 17v3"/>
                 </svg>
-                <span id="btn-toggle-share-label">Compartilhar Tela</span>
+                <span id="btn-toggle-share-label">Compartilhar tela</span>
               </button>
 
               <button type="button" id="btn-toggle-cam" class="btn btn-secondary btn-sm-flex">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M23 7l-7 5 7 5V7z"/>
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                 </svg>
-                <span id="btn-toggle-cam-label">Ligar Câmera</span>
+                <span id="btn-toggle-cam-label">Ligar câmera</span>
               </button>
             </div>
 
             <div id="broadcast-subactions" class="broadcast-subactions hidden">
               <button type="button" id="btn-switch-source" class="btn btn-secondary btn-sm-flex">
-                <span>Trocar Tela</span>
+                <span>Trocar tela</span>
               </button>
               <button type="button" id="btn-toggle-preview" class="btn btn-ghost btn-sm-flex" title="Oculta seu preview local para economizar GPU">
-                <span id="btn-toggle-preview-label">Ocultar Preview</span>
+                <span id="btn-toggle-preview-label">Ocultar preview</span>
               </button>
             </div>
           </div>
 
-          <!-- Resolução -->
-          <div class="control-block">
-            <div class="control-label-row">
-              <label>Resolução</label>
-              <span id="label-resolution-detail" class="hint mono">1920 × 1080</span>
-            </div>
-            <div class="segmented-control" role="radiogroup" aria-label="Resolução de captura">
-              <button type="button" class="seg-btn" data-resolution="720p" aria-checked="false" role="radio">
-                720p <span class="seg-sub">HD</span>
-              </button>
-              <button type="button" class="seg-btn active" data-resolution="1080p" aria-checked="true" role="radio">
-                1080p <span class="seg-sub">Full HD</span>
-              </button>
-            </div>
-          </div>
+          <!-- Ajustes de vídeo e banda recolhíveis -->
+          <details class="settings-disclosure">
+            <summary class="settings-summary">
+              <span>Qualidade e banda</span>
+              <svg class="icon disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
 
-          <!-- FPS -->
-          <div class="control-block">
-            <div class="control-label-row">
-              <label>Taxa de Quadros (FPS)</label>
-              <span id="label-fps-detail" class="hint">Suave para jogos/vídeo</span>
-            </div>
-            <div class="segmented-control" role="radiogroup" aria-label="Taxa de quadros">
-              <button type="button" class="seg-btn" data-fps="30" aria-checked="false" role="radio">
-                30 FPS
-              </button>
-              <button type="button" class="seg-btn active" data-fps="60" aria-checked="true" role="radio">
-                60 FPS
-              </button>
-            </div>
-          </div>
+            <div class="settings-body">
+              <!-- Resolução -->
+              <div class="control-block">
+                <div class="control-label-row">
+                  <label>Resolução</label>
+                  <span id="label-resolution-detail" class="hint mono">1920 × 1080</span>
+                </div>
+                <div class="segmented-control" role="radiogroup" aria-label="Resolução de captura">
+                  <button type="button" class="seg-btn" data-resolution="720p" aria-checked="false" role="radio">
+                    720p <span class="seg-sub">HD</span>
+                  </button>
+                  <button type="button" class="seg-btn active" data-resolution="1080p" aria-checked="true" role="radio">
+                    1080p <span class="seg-sub">Full HD</span>
+                  </button>
+                </div>
+              </div>
 
-          <!-- Prioridade (Nitidez vs Fluidez) -->
-          <div class="control-block">
-            <div class="control-label-row">
-              <label>Prioridade</label>
-              <span id="label-priority-detail" class="hint">Mantém 720p/1080p nítido</span>
-            </div>
-            <div class="segmented-control" role="radiogroup" aria-label="Prioridade da transmissão">
-              <button type="button" class="seg-btn active" data-priority="maintain-resolution" aria-checked="true" role="radio">
-                Nitidez <span class="seg-sub">Resolução</span>
-              </button>
-              <button type="button" class="seg-btn" data-priority="maintain-framerate" aria-checked="false" role="radio">
-                Fluidez <span class="seg-sub">FPS</span>
-              </button>
-            </div>
-          </div>
+              <!-- FPS -->
+              <div class="control-block">
+                <div class="control-label-row">
+                  <label>Quadros (FPS)</label>
+                  <span id="label-fps-detail" class="hint">Suave para jogos e vídeo</span>
+                </div>
+                <div class="segmented-control" role="radiogroup" aria-label="Taxa de quadros">
+                  <button type="button" class="seg-btn" data-fps="30" aria-checked="false" role="radio">
+                    30 FPS
+                  </button>
+                  <button type="button" class="seg-btn active" data-fps="60" aria-checked="true" role="radio">
+                    60 FPS
+                  </button>
+                </div>
+              </div>
 
-          <!-- Controle de Banda (Auto-Dividir vs Fixo por Espectador) -->
-          <div class="control-block">
-            <div class="control-label-row">
-              <label>Modo de Banda</label>
-              <span id="label-bw-mode-detail" class="hint">15 Mbps p/ 1 • divide se entrar mais</span>
-            </div>
-            <div class="segmented-control" role="radiogroup" aria-label="Modo de controle de banda">
-              <button type="button" class="seg-btn active" data-bw-mode="auto" aria-checked="true" role="radio">
-                Auto <span class="seg-sub">Teto Total</span>
-              </button>
-              <button type="button" class="seg-btn" data-bw-mode="fixed" aria-checked="false" role="radio">
-                Fixo <span class="seg-sub">Por Pessoa</span>
-              </button>
-            </div>
-          </div>
+              <!-- Prioridade -->
+              <div class="control-block">
+                <div class="control-label-row">
+                  <label>Prioridade</label>
+                  <span id="label-priority-detail" class="hint">Mantém resolução nítida</span>
+                </div>
+                <div class="segmented-control" role="radiogroup" aria-label="Prioridade da transmissão">
+                  <button type="button" class="seg-btn active" data-priority="maintain-resolution" aria-checked="true" role="radio">
+                    Nitidez
+                  </button>
+                  <button type="button" class="seg-btn" data-priority="maintain-framerate" aria-checked="false" role="radio">
+                    Fluidez
+                  </button>
+                </div>
+              </div>
 
-          <!-- Slider Bitrate (Total no modo Auto ou Por Espectador no modo Fixo) -->
-          <div class="control-block">
-            <div class="control-label-row">
-              <label id="label-bitrate-slider" for="slider-bitrate">Upload Máximo Total</label>
-              <span id="bitrate-value-badge" class="value-badge mono">15.0 Mbps</span>
+              <!-- Modo de Banda -->
+              <div class="control-block">
+                <div class="control-label-row">
+                  <label>Modo de banda</label>
+                  <span id="label-bw-mode-detail" class="hint">Divide o teto entre espectadores</span>
+                </div>
+                <div class="segmented-control" role="radiogroup" aria-label="Modo de controle de banda">
+                  <button type="button" class="seg-btn active" data-bw-mode="auto" aria-checked="true" role="radio">
+                    Auto <span class="seg-sub">Total</span>
+                  </button>
+                  <button type="button" class="seg-btn" data-bw-mode="fixed" aria-checked="false" role="radio">
+                    Fixo <span class="seg-sub">Por pessoa</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Slider Bitrate -->
+              <div class="control-block">
+                <div class="control-label-row">
+                  <label id="label-bitrate-slider" for="slider-bitrate">Upload máximo total</label>
+                  <span id="bitrate-value-badge" class="value-badge mono">15.0 Mbps</span>
+                </div>
+
+                <input
+                  type="range"
+                  id="slider-bitrate"
+                  class="range-slider"
+                  min="3"
+                  max="30"
+                  step="0.5"
+                  value="15"
+                />
+
+                <div id="slider-bitrate-ticks" class="slider-ticks mono">
+                  <span>3</span>
+                  <span>15</span>
+                  <span>22</span>
+                  <span>30 Mbps</span>
+                </div>
+
+                <div class="bandwidth-estimator">
+                  <span id="bitrate-estimate-label">Por espectador</span>
+                  <strong id="bitrate-max-6-estimate" class="mono">15.0 Mbps (1) · 2.5 Mbps (6)</strong>
+                </div>
+              </div>
+
+              <!-- Checkbox Capturar Áudio do Sistema -->
+              <div class="control-block">
+                <label class="checkbox-card" for="checkbox-system-audio">
+                  <input type="checkbox" id="checkbox-system-audio" checked />
+                  <span class="checkbox-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </span>
+                  <span class="checkbox-text">
+                    <strong>Capturar áudio do sistema</strong>
+                    <small>Inclui som da tela ou guia sem filtro de voz</small>
+                  </span>
+                </label>
+              </div>
             </div>
-
-            <input
-              type="range"
-              id="slider-bitrate"
-              class="range-slider"
-              min="3"
-              max="30"
-              step="0.5"
-              value="15"
-            />
-
-            <div id="slider-bitrate-ticks" class="slider-ticks mono">
-              <span>3 Mbps</span>
-              <span>15 Mbps</span>
-              <span>22 Mbps</span>
-              <span>30 Mbps</span>
-            </div>
-
-            <div class="bandwidth-estimator">
-              <span id="bitrate-estimate-label">Por espectador agora:</span>
-              <strong id="bitrate-max-6-estimate" class="mono">15.0 Mbps (1) • 2.5 Mbps (6)</strong>
-            </div>
-          </div>
-
-          <!-- Checkbox Capturar Áudio do Sistema -->
-          <div class="control-block">
-            <label class="checkbox-card" for="checkbox-system-audio">
-              <input type="checkbox" id="checkbox-system-audio" checked />
-              <span class="checkbox-box" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"/>
-                </svg>
-              </span>
-              <span class="checkbox-text">
-                <strong>Capturar áudio do sistema</strong>
-                <small>Inclui som da tela/guia via <code>getDisplayMedia</code> sem filtro de voz.</small>
-              </span>
-            </label>
-          </div>
+          </details>
 
           <!-- Telemetria de Upload do Transmissor -->
           <div class="upload-summary">
             <div class="metric-mini">
-              <span class="metric-label">Seu Upload</span>
+              <span class="metric-label">Upload</span>
               <strong id="tx-real-upload" class="mono">0.00 Mbps</strong>
             </div>
             <div class="metric-divider"></div>
             <div class="metric-mini">
-              <span class="metric-label">Teto Atual</span>
+              <span class="metric-label">Teto</span>
               <strong id="tx-cap-upload" class="mono">0.0 Mbps</strong>
             </div>
             <div class="metric-divider"></div>
@@ -677,9 +687,9 @@
         </div>
 
         <!-- Lista de Participantes na Sala -->
-        <div class="glass-card panel-card participants-panel">
+        <div class="surface-card panel-card participants-panel">
           <div class="panel-header">
-            <h3>Na Sala</h3>
+            <h3>Na sala</h3>
             <span id="room-count-badge" class="badge-subtle mono">1 / 7</span>
           </div>
 
