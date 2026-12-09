@@ -1,60 +1,82 @@
 /* =========================================================
-   Transmissão Do Pedrão — Broadcast Studio UI
-   Unslopped: grafite fosco, hairlines, tally light e escala 4px
+   Transmissão Do Pedrão — Dark Neumorphism (GPU-Light)
+   Superfícies táteis foscas, relevo convexo/côncavo leve,
+   zero backdrop-filter, zero animação de box-shadow.
 ========================================================= */
 
 :root {
-  /* Rampa neutra grafite (estúdio escuro) */
-  --bg-deep: #0f0f10;
-  --bg-base: #141415;
-  --bg-card: #19191b;
-  --bg-raised: #232325;
-  --bg-hover: #2a2a2d;
+  /* Superfícies grafite-fosco calibradas para relevo escuro */
+  --bg-monitor: #0b0c0e;
+  --bg-recessed: #15171b;
+  --bg-base: #1b1d22;
+  --bg-card: #1e2026;
+  --bg-raised: #24272e;
+  --bg-hover: #292d35;
 
-  /* Hairlines (texto primário em 8% / 14%) */
-  --border: rgba(237, 237, 237, 0.08);
-  --border-strong: rgba(237, 237, 237, 0.14);
-  --border-focus: rgba(237, 237, 237, 0.6);
+  /* Hairlines sutis para definição em monitores comuns */
+  --border: rgba(255, 255, 255, 0.055);
+  --border-strong: rgba(255, 255, 255, 0.11);
+  --border-focus: rgba(235, 238, 245, 0.65);
+
+  /* Sombras neumórficas estáticas (raios curtos = custo mínimo de GPU) */
+  --neu-card:
+    6px 6px 14px rgba(0, 0, 0, 0.48),
+    -4px -4px 10px rgba(255, 255, 255, 0.032),
+    inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --neu-raised:
+    4px 4px 9px rgba(0, 0, 0, 0.45),
+    -3px -3px 7px rgba(255, 255, 255, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.065);
+  --neu-raised-sm:
+    3px 3px 6px rgba(0, 0, 0, 0.42),
+    -2px -2px 5px rgba(255, 255, 255, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --neu-inset:
+    inset 3px 3px 6px rgba(0, 0, 0, 0.52),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.032);
+  --neu-inset-sm:
+    inset 2px 2px 4px rgba(0, 0, 0, 0.48),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.03);
 
   /* Três papéis de texto */
-  --text-primary: #ededed;
-  --text-secondary: #a1a1a6;
-  --text-muted: #85858b;
+  --text-primary: #eceef2;
+  --text-secondary: #a4a9b3;
+  --text-muted: #7c828f;
 
-  /* Ação primária off-white sobre escuro */
-  --primary-bg: #ededed;
-  --primary-bg-hover: #ffffff;
-  --primary-text: #0f0f10;
+  /* Ação primária off-white tátil */
+  --primary-bg: #e7e9ee;
+  --primary-bg-hover: #f5f6f8;
+  --primary-text: #14161a;
 
-  /* Semânticos (usados somente onde carregam significado) */
+  /* Semânticos (somente onde carregam significado) */
   --live: #e5484d;
   --live-soft: rgba(229, 72, 77, 0.14);
-  --live-border: rgba(229, 72, 77, 0.32);
+  --live-border: rgba(229, 72, 77, 0.34);
 
   --positive: #4cc38a;
   --positive-soft: rgba(76, 195, 138, 0.12);
-  --positive-border: rgba(76, 195, 138, 0.28);
+  --positive-border: rgba(76, 195, 138, 0.3);
 
   --warning: #e5a93b;
   --warning-soft: rgba(229, 169, 59, 0.12);
-  --warning-border: rgba(229, 169, 59, 0.28);
+  --warning-border: rgba(229, 169, 59, 0.3);
 
-  /* Raios aninhados (inner = outer - padding) */
-  --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  /* Raios suaves (neumorfismo pede cantos macios e aninhados) */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
 
   /* Tipografia */
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Curva única de movimento */
+  /* Curva única de movimento (sem animar box-shadow) */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 150ms;
+  --dur-fast: 140ms;
   --dur-med: 200ms;
-  --dur-enter: 320ms;
+  --dur-enter: 300ms;
 }
 
 *, *::before, *::after {
@@ -97,10 +119,10 @@ code {
   font-family: var(--font-mono);
   font-size: 0.9em;
   color: var(--text-primary);
-  background: var(--bg-raised);
+  background-color: var(--bg-recessed);
   padding: 2px 6px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--border);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .hidden {
@@ -127,7 +149,7 @@ code {
 }
 
 /* =========================================================
-   Views & Surfaces
+   Views & Superfícies Neumórficas
 ========================================================= */
 
 .view {
@@ -138,6 +160,7 @@ code {
   background-color: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--neu-card);
 }
 
 /* =========================================================
@@ -165,7 +188,7 @@ code {
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
 .btn:disabled {
@@ -201,7 +224,11 @@ code {
 .btn-primary {
   background-color: var(--primary-bg);
   color: var(--primary-text);
-  border: 1px solid transparent;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    4px 4px 10px rgba(0, 0, 0, 0.42),
+    -2px -2px 6px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -211,19 +238,26 @@ code {
 .btn-secondary {
   background-color: var(--bg-raised);
   color: var(--text-primary);
-  border: 1px solid var(--border-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised);
 }
 
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--bg-hover);
-  border-color: rgba(237, 237, 237, 0.22);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:active:not(:disabled) {
+  box-shadow: var(--neu-inset-sm);
 }
 
 .btn-danger {
   background-color: var(--live);
   color: #ffffff;
-  border: 1px solid transparent;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    4px 4px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -234,8 +268,9 @@ code {
   height: 32px;
   padding: 0 12px;
   border-radius: var(--radius-md);
-  background-color: transparent;
+  background-color: var(--bg-card);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   color: var(--text-secondary);
   font-size: 13px;
 }
@@ -246,10 +281,15 @@ code {
   color: #f48b8f;
 }
 
+.btn-danger-ghost:active:not(:disabled) {
+  box-shadow: var(--neu-inset-sm);
+}
+
 .btn-ghost {
-  background-color: transparent;
+  background-color: var(--bg-card);
   color: var(--text-secondary);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
 }
 
 .btn-ghost:hover:not(:disabled) {
@@ -267,6 +307,7 @@ code {
   color: var(--text-secondary);
   background-color: var(--bg-raised);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
@@ -280,15 +321,20 @@ code {
   padding: 0 12px;
   font-size: 13px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-raised);
+  background-color: var(--bg-card);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   color: var(--text-secondary);
 }
 
 .btn-chip:hover {
-  background-color: var(--bg-hover);
+  background-color: var(--bg-raised);
   border-color: var(--border-strong);
   color: var(--text-primary);
+}
+
+.btn-chip:active {
+  box-shadow: var(--neu-inset-sm);
 }
 
 .btn-icon-pill {
@@ -296,8 +342,9 @@ code {
   padding: 0 10px;
   border-radius: var(--radius-md);
   font-size: 13px;
-  background-color: transparent;
+  background-color: var(--bg-card);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   color: var(--text-secondary);
 }
 
@@ -307,13 +354,13 @@ code {
 }
 
 .btn-icon-pill.active {
-  background-color: var(--bg-raised);
+  background-color: var(--bg-recessed);
   border-color: var(--border-strong);
+  box-shadow: var(--neu-inset-sm);
   color: var(--text-primary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-/* Inputs */
+/* Inputs côncavos (recessed wells) */
 .field-group {
   display: flex;
   flex-direction: column;
@@ -331,8 +378,9 @@ code {
   height: 40px;
   padding: 0 12px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-deep);
-  border: 1px solid var(--border-strong);
+  background-color: var(--bg-recessed);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-inset);
   color: var(--text-primary);
   font-size: 14px;
   transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
@@ -343,13 +391,13 @@ code {
 }
 
 .input:hover {
-  border-color: rgba(237, 237, 237, 0.22);
+  border-color: var(--border-strong);
 }
 
 .input:focus {
   outline: none;
   border-color: var(--border-focus);
-  background-color: #0b0b0c;
+  background-color: #121418;
 }
 
 .input-mono {
@@ -369,7 +417,7 @@ code {
 }
 
 .landing-topbar {
-  height: 56px;
+  height: 60px;
   border-bottom: 1px solid var(--border);
   background-color: var(--bg-base);
 }
@@ -395,17 +443,18 @@ code {
   font-size: 15px;
   font-weight: 600;
   color: var(--text-primary);
-  letter-spacing: 0;
 }
 
+/* Trilho côncavo + aba convexa */
 .landing-tabs {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 4px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-recessed);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .landing-tab-btn {
@@ -414,7 +463,7 @@ code {
   gap: 8px;
   height: 32px;
   padding: 0 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
@@ -428,7 +477,7 @@ code {
 .landing-tab-btn.active {
   background-color: var(--bg-raised);
   color: var(--text-primary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--neu-raised-sm);
 }
 
 .lobby-tab-dot {
@@ -485,6 +534,7 @@ code {
   border-radius: var(--radius-md);
   background-color: var(--bg-card);
   border: 1px solid var(--border-strong);
+  box-shadow: var(--neu-raised-sm);
 }
 
 .invite-banner-left {
@@ -499,8 +549,8 @@ code {
 .mono-tag {
   padding: 2px 8px;
   border-radius: var(--radius-xs);
-  background-color: var(--bg-raised);
-  border: 1px solid var(--border-strong);
+  background-color: var(--bg-recessed);
+  box-shadow: var(--neu-inset-sm);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 500;
@@ -544,8 +594,11 @@ code {
   flex-wrap: wrap;
   gap: 16px 28px;
   margin-top: 12px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-recessed);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-inset);
 }
 
 .spec-item {
@@ -568,7 +621,7 @@ code {
 .landing-actions-stack {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
 }
 
 .landing-card {
@@ -675,14 +728,15 @@ code {
 .lobby-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 16px;
 }
 
 .lobby-card {
   padding: 16px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-base);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -692,6 +746,7 @@ code {
 
 .lobby-card:hover {
   border-color: var(--border-strong);
+  background-color: var(--bg-card);
 }
 
 .lobby-card.is-online {
@@ -770,10 +825,10 @@ code {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text-secondary);
-  background-color: var(--bg-raised);
-  padding: 2px 6px;
+  background-color: var(--bg-recessed);
+  padding: 2px 8px;
   border-radius: var(--radius-xs);
-  border: 1px solid var(--border);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .lobby-card .btn {
@@ -832,10 +887,11 @@ code {
 }
 
 .topbar {
-  height: 56px;
+  height: 60px;
   padding: 0 20px;
-  background-color: var(--bg-deep);
+  background-color: var(--bg-base);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -849,7 +905,7 @@ code {
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -871,22 +927,21 @@ code {
   font-size: 12px;
   font-weight: 400;
   color: var(--text-muted);
-  background-color: var(--bg-card);
-  border: 1px solid var(--border);
-  padding: 2px 8px;
+  background-color: var(--bg-recessed);
+  box-shadow: var(--neu-inset-sm);
+  padding: 3px 8px;
   border-radius: var(--radius-xs);
   white-space: nowrap;
 }
 
 .role-badge.role-host {
   color: var(--text-secondary);
-  border-color: var(--border-strong);
 }
 
 .topbar-divider {
   width: 1px;
   height: 20px;
-  background-color: var(--border);
+  background-color: var(--border-strong);
   flex-shrink: 0;
 }
 
@@ -901,17 +956,17 @@ code {
   align-items: center;
   gap: 8px;
   height: 32px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-card);
+  background-color: var(--bg-recessed);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-inset-sm);
   color: var(--text-primary);
   font-size: 13px;
-  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease);
 }
 
 .room-id-chip:hover {
-  background-color: var(--bg-raised);
   border-color: var(--border-strong);
 }
 
@@ -928,14 +983,18 @@ code {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-right: 4px;
+  padding: 0 12px;
+  height: 32px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-recessed);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -1041,12 +1100,12 @@ code {
 .room-main {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   min-width: 0;
 }
 
 /* =========================================================
-   Palco de Vídeo (Momento Principal)
+   Palco de Vídeo (Moldura côncava de monitor)
 ========================================================= */
 
 .viewer-stage {
@@ -1054,10 +1113,14 @@ code {
   width: 100%;
   aspect-ratio: 16 / 9;
   min-height: 360px;
-  max-height: calc(100vh - 156px);
-  background-color: #080809;
-  border: 1px solid var(--border-strong);
+  max-height: calc(100vh - 164px);
+  background-color: var(--bg-monitor);
+  border: 1px solid var(--border);
   border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.7),
+    6px 6px 14px rgba(0, 0, 0, 0.45),
+    -4px -4px 10px rgba(255, 255, 255, 0.028);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -1065,13 +1128,14 @@ code {
 }
 
 .room-layout.cinema-expanded .viewer-stage {
-  max-height: calc(100vh - 116px);
+  max-height: calc(100vh - 120px);
 }
 
 .viewer-stage:fullscreen {
   max-height: none;
   border-radius: 0;
   border: none;
+  box-shadow: none;
 }
 
 #main-video {
@@ -1094,7 +1158,7 @@ video.mirrored {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 12px;
-  background-color: #080809;
+  background-color: var(--bg-monitor);
   overflow-y: auto;
 }
 
@@ -1102,7 +1166,7 @@ video.mirrored {
   position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background-color: var(--bg-deep);
+  background-color: var(--bg-recessed);
   border: 1px solid var(--border);
   min-height: 180px;
   display: flex;
@@ -1128,8 +1192,8 @@ video.mirrored {
   bottom: 8px;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
-  background-color: rgba(15, 15, 16, 0.88);
-  border: 1px solid var(--border);
+  background-color: rgba(21, 23, 27, 0.94);
+  border: 1px solid var(--border-strong);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1166,7 +1230,7 @@ video.mirrored {
   position: absolute;
   inset: 0;
   padding: 32px;
-  background-color: #0b0b0c;
+  background-color: var(--bg-monitor);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1176,20 +1240,11 @@ video.mirrored {
   z-index: 5;
 }
 
-/* Marcas discretas de enquadramento de monitor de estúdio */
-.stage-overlay::before,
 .stage-overlay::after {
   content: '';
   position: absolute;
   inset: 20px;
   pointer-events: none;
-  border: 1px solid rgba(237, 237, 237, 0.04);
-  border-radius: var(--radius-sm);
-}
-
-.stage-overlay::after {
-  inset: 20px;
-  border: none;
   background:
     linear-gradient(var(--border-strong), var(--border-strong)) top left / 12px 1px no-repeat,
     linear-gradient(var(--border-strong), var(--border-strong)) top left / 1px 12px no-repeat,
@@ -1202,11 +1257,12 @@ video.mirrored {
 }
 
 .stage-empty-icon {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: var(--radius-md);
   background-color: var(--bg-card);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   display: grid;
   place-items: center;
   color: var(--text-muted);
@@ -1234,7 +1290,7 @@ video.mirrored {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 12px;
   flex-wrap: wrap;
   margin-top: 8px;
   position: relative;
@@ -1283,14 +1339,14 @@ video.mirrored {
   color: var(--primary-text);
   font-size: 13px;
   font-weight: 500;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
 }
 
 .unmute-floating-btn:hover {
   background-color: var(--primary-bg-hover);
 }
 
-/* HUD de Estatísticas WebRTC */
+/* HUD de Estatísticas WebRTC (opaco, zero backdrop-filter) */
 .stats-hud {
   position: absolute;
   top: 12px;
@@ -1299,7 +1355,7 @@ video.mirrored {
   width: 240px;
   padding: 12px;
   border-radius: var(--radius-md);
-  background-color: rgba(15, 15, 16, 0.92);
+  background-color: rgba(21, 23, 27, 0.95);
   border: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
@@ -1327,7 +1383,7 @@ video.mirrored {
   white-space: nowrap;
 }
 
-/* Controles do Player */
+/* Controles do Player (opaco, zero backdrop-filter) */
 .player-controls {
   position: absolute;
   left: 12px;
@@ -1337,8 +1393,9 @@ video.mirrored {
   height: 44px;
   padding: 0 12px;
   border-radius: var(--radius-md);
-  background-color: rgba(15, 15, 16, 0.92);
+  background-color: rgba(27, 29, 34, 0.95);
   border: 1px solid var(--border-strong);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1421,7 +1478,8 @@ video.mirrored {
 }
 
 .player-btn.active {
-  background-color: var(--bg-raised);
+  background-color: var(--bg-recessed);
+  box-shadow: var(--neu-inset-sm);
   color: var(--text-primary);
 }
 
@@ -1468,8 +1526,9 @@ video.mirrored {
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background-color: #080809;
+  background-color: var(--bg-monitor);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease);
 }
@@ -1496,7 +1555,7 @@ video.mirrored {
   bottom: 6px;
   padding: 4px 8px;
   border-radius: var(--radius-xs);
-  background-color: rgba(15, 15, 16, 0.86);
+  background-color: rgba(21, 23, 27, 0.92);
   border: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -1538,8 +1597,9 @@ video.mirrored {
   height: 32px;
   padding: 0 12px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-card);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   color: var(--text-secondary);
   font-size: 13px;
   transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
@@ -1551,10 +1611,10 @@ video.mirrored {
 }
 
 .stream-chip.active {
-  background-color: var(--bg-raised);
+  background-color: var(--bg-recessed);
   border-color: var(--border-strong);
+  box-shadow: var(--neu-inset-sm);
   color: var(--text-primary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .stream-chip-dot {
@@ -1570,7 +1630,7 @@ video.mirrored {
   color: var(--text-muted);
 }
 
-/* Barra discreta do link direto */
+/* Barra côncava do link direto */
 .share-link-card {
   display: flex;
   align-items: center;
@@ -1578,8 +1638,9 @@ video.mirrored {
   gap: 12px;
   padding: 10px 14px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-card);
+  background-color: var(--bg-recessed);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-inset);
 }
 
 .share-link-info {
@@ -1599,6 +1660,7 @@ video.mirrored {
 .share-link-url {
   background: none;
   border: none;
+  box-shadow: none;
   padding: 0;
   font-size: 12px;
   color: var(--text-secondary);
@@ -1608,13 +1670,13 @@ video.mirrored {
 }
 
 /* =========================================================
-   Barra Lateral (Mesa de Transmissão + Participantes)
+   Barra Lateral (Console Tátil + Participantes)
 ========================================================= */
 
 .room-sidebar {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   min-width: 0;
 }
 
@@ -1643,14 +1705,15 @@ video.mirrored {
   color: var(--text-muted);
   padding: 2px 8px;
   border-radius: var(--radius-xs);
-  background-color: var(--bg-deep);
-  border: 1px solid var(--border);
+  background-color: var(--bg-recessed);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .badge-subtle.badge-live-pill {
   color: #f48b8f;
   background-color: var(--live-soft);
-  border-color: var(--live-border);
+  border: 1px solid var(--live-border);
+  box-shadow: none;
 }
 
 .broadcast-actions {
@@ -1681,8 +1744,13 @@ video.mirrored {
   font-size: 13px;
   font-weight: 500;
   color: var(--text-secondary);
-  padding: 4px 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-base);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   user-select: none;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
 .settings-summary::-webkit-details-marker {
@@ -1690,6 +1758,13 @@ video.mirrored {
 }
 
 .settings-summary:hover {
+  background-color: var(--bg-raised);
+  color: var(--text-primary);
+}
+
+.settings-disclosure[open] .settings-summary {
+  background-color: var(--bg-recessed);
+  box-shadow: var(--neu-inset-sm);
   color: var(--text-primary);
 }
 
@@ -1706,7 +1781,7 @@ video.mirrored {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-top: 12px;
+  padding-top: 14px;
 }
 
 .control-block {
@@ -1739,21 +1814,22 @@ video.mirrored {
   color: var(--text-primary);
 }
 
-/* Segmented Control (nested radius: 8px outer, 2px pad, 6px inner) */
+/* Segmented Control (trilho côncavo + botão ativo convexo) */
 .segmented-control {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
-  padding: 2px;
+  padding: 4px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-recessed);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .seg-btn {
-  height: 32px;
+  height: 30px;
   padding: 0 8px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-xs);
   font-size: 13px;
   font-weight: 400;
   color: var(--text-secondary);
@@ -1772,7 +1848,7 @@ video.mirrored {
   background-color: var(--bg-raised);
   color: var(--text-primary);
   font-weight: 500;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--neu-raised-sm);
 }
 
 .seg-sub {
@@ -1804,8 +1880,8 @@ video.mirrored {
   margin-top: 4px;
   padding: 8px 10px;
   border-radius: var(--radius-sm);
-  background-color: var(--bg-deep);
-  border: 1px solid var(--border);
+  background-color: var(--bg-recessed);
+  box-shadow: var(--neu-inset-sm);
   font-size: 12px;
   color: var(--text-muted);
 }
@@ -1823,8 +1899,9 @@ video.mirrored {
   gap: 10px;
   padding: 10px 12px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-recessed);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-inset-sm);
   cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease);
 }
@@ -1843,9 +1920,10 @@ video.mirrored {
   width: 16px;
   height: 16px;
   margin-top: 2px;
-  border-radius: var(--radius-xs);
+  border-radius: 4px;
   border: 1px solid var(--border-strong);
   background-color: var(--bg-card);
+  box-shadow: var(--neu-raised-sm);
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1892,15 +1970,16 @@ video.mirrored {
   line-height: 1.4;
 }
 
-/* Telemetria de Upload */
+/* Telemetria de Upload (visor côncavo) */
 .upload-summary {
   display: grid;
   grid-template-columns: 1fr 1px 1fr 1px 1fr;
   align-items: center;
   padding: 10px 8px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-recessed);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-inset);
 }
 
 .metric-mini {
@@ -1925,7 +2004,7 @@ video.mirrored {
 .metric-divider {
   width: 1px;
   height: 24px;
-  background-color: var(--border);
+  background-color: var(--border-strong);
 }
 
 /* =========================================================
@@ -1935,7 +2014,7 @@ video.mirrored {
 .participants-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .empty-roster {
@@ -1949,10 +2028,11 @@ video.mirrored {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 10px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-deep);
+  background-color: var(--bg-recessed);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-inset-sm);
 }
 
 .participant-main {
@@ -1964,11 +2044,12 @@ video.mirrored {
 }
 
 .avatar {
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: var(--radius-sm);
   background-color: var(--bg-raised);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
@@ -1979,7 +2060,6 @@ video.mirrored {
 
 .avatar.avatar-host {
   color: var(--text-primary);
-  border-color: var(--border-strong);
 }
 
 .participant-info {
@@ -2008,17 +2088,14 @@ video.mirrored {
 .mini-tag {
   font-size: 11px;
   padding: 1px 6px;
-  border-radius: var(--radius-xs);
-  background-color: var(--bg-raised);
+  border-radius: 4px;
+  background-color: var(--bg-card);
   border: 1px solid var(--border);
   color: var(--text-muted);
   flex-shrink: 0;
 }
 
-.mini-tag-host {
-  color: var(--text-secondary);
-}
-
+.mini-tag-host,
 .mini-tag-you {
   color: var(--text-secondary);
 }
@@ -2044,6 +2121,7 @@ video.mirrored {
   border-radius: var(--radius-xs);
   background-color: var(--bg-raised);
   border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
@@ -2065,7 +2143,7 @@ video.mirrored {
   height: 26px;
   padding: 0 8px;
   border-radius: var(--radius-xs);
-  background-color: transparent;
+  background-color: var(--bg-card);
   border: 1px solid var(--border);
   color: var(--text-muted);
   font-size: 12px;
@@ -2078,7 +2156,7 @@ video.mirrored {
   color: #f48b8f;
 }
 
-/* Rodapé da Sidebar com Keycaps */
+/* Rodapé da Sidebar com Keycaps táteis */
 .sidebar-footer {
   padding-top: 12px;
   border-top: 1px solid var(--border);
@@ -2104,16 +2182,16 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
   border-radius: var(--radius-xs);
-  background-color: var(--bg-deep);
-  border: 1px solid var(--border-strong);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  background-color: var(--bg-raised);
+  border: 1px solid var(--border);
+  box-shadow: var(--neu-raised-sm);
   font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 /* =========================================================
@@ -2140,6 +2218,7 @@ kbd {
   border-radius: var(--radius-md);
   background-color: var(--bg-card);
   border: 1px solid var(--border-strong);
+  box-shadow: var(--neu-card);
   color: var(--text-primary);
   font-size: 13px;
   pointer-events: auto;
@@ -2209,7 +2288,7 @@ kbd {
   }
 
   .spec-strip {
-    grid-template-columns: 1fr;
+    flex-direction: column;
     gap: 12px;
   }
 
